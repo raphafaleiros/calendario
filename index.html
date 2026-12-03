@@ -8,18 +8,14 @@
   <script type="module" src="https://cdnjs.cloudflare.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 
   <script>
-    // Base do repositório no GitHub
     const BASE_RAW = "https://raw.githubusercontent.com/raphafaleiros/calendario/main";
 
-    // Pega o número do dia pela URL, ex: ?dia=12 (padrão = 12 se não vier nada)
     const params = new URLSearchParams(window.location.search);
     const dia = (params.get("dia") || "12").trim();
 
-    // Se seus arquivos tiverem outro padrão de nome por dia, ajuste só estas duas linhas:
     const LINK_MODELO_GLB   = `${BASE_RAW}/${dia}.glb`;
     const LINK_AUDIO_MUSICA = `${BASE_RAW}/musicanatal${dia}.mp3`;
 
-    // Imagens e som de efeito fixos
     const LINK_VILA_NATAL   = `${BASE_RAW}/calendariofundo.png`;
     const LINK_BAU_FECHADO  = `${BASE_RAW}/presentefechado1.png`;
     const LINK_BAU_ABERTO   = `${BASE_RAW}/presenteaberto1.png`;
@@ -44,7 +40,7 @@
     }
 
     #instrucao {
-      position: fixed; top: 32px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 28px; left: 50%; transform: translateX(-50%);
       background: rgba(255, 255, 255, 0.95); color: #b30000; padding: 14px 18px;
       border-radius: 15px; font-size: 14px; text-align: center; pointer-events: none;
       box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 999999; width: 85%; max-width: 340px;
@@ -100,9 +96,9 @@
       color: #fff;
       border: 2px solid #d4af37;
       border-radius: 999px;
-      padding: 12px 22px;
+      padding: 13px 24px;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 15px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.35);
       cursor: pointer;
     }
@@ -121,7 +117,7 @@
   </button>
 
   <button id="btn-ra-direto" type="button" onclick="dispararRA()">
-    📷 Abrir Câmera em RA
+    📷 Abrir na Câmera (RA)
   </button>
 
   <model-viewer
@@ -129,6 +125,7 @@
     ar
     ar-modes="webxr scene-viewer quick-look"
     camera-controls
+    autoplay
     shadow-intensity="1.5"
     auto-rotate
     ar-scale="auto"
@@ -146,12 +143,6 @@
 
   if (viewer) {
     viewer.setAttribute("src", LINK_MODELO_GLB);
-
-    viewer.addEventListener("ar-status", (event) => {
-      if (event.detail.status === "failed") {
-        btnRaDireto.style.display = "block";
-      }
-    });
   }
 
   const somSino = new Audio(LINK_AUDIO_SINO);
@@ -186,11 +177,12 @@
       musicaNatal.play().catch(() => {});
       if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
 
-      dispararRA();
-      setTimeout(() => {
-        btnRaDireto.style.display = "block";
-        emAndamento = false;
-      }, 600);
+      // Esconde o botão gigante do presente para liberar a tela
+      botao.style.display = "none";
+
+      // Mostra o botão direto de RA com clique válido do usuário
+      btnRaDireto.style.display = "block";
+      emAndamento = false;
     }, 1500);
   }
 </script>
