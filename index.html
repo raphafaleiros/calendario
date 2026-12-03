@@ -32,7 +32,7 @@
     }
 
     model-viewer {
-      width: 100vw; height: 100vh; display: block;
+      width: 100vw; height: 100vh; display: none;
       background-color: transparent !important;
     }
     model-viewer::part(default-ar-button) {
@@ -84,24 +84,6 @@
       display: block;
       filter: drop-shadow(0px 15px 25px rgba(0,0,0,0.5));
     }
-
-    #btn-ra-direto {
-      display: none;
-      position: fixed;
-      bottom: 28px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 1000000;
-      background: #2e7d32;
-      color: #fff;
-      border: 2px solid #d4af37;
-      border-radius: 999px;
-      padding: 13px 24px;
-      font-weight: bold;
-      font-size: 15px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
@@ -114,10 +96,6 @@
 
   <button id="botao-presente" type="button" onclick="abrirPresente()">
     <img id="imagem-do-presente" src="" alt="Presente de Natal">
-  </button>
-
-  <button id="btn-ra-direto" type="button" onclick="dispararRA()">
-    📷 Abrir na Câmera (RA)
   </button>
 
   <model-viewer
@@ -139,22 +117,10 @@
   document.getElementById("imagem-do-presente").src = LINK_BAU_FECHADO;
 
   const viewer = document.getElementById("natal-viewer");
-  const btnRaDireto = document.getElementById("btn-ra-direto");
-
-  if (viewer) {
-    viewer.setAttribute("src", LINK_MODELO_GLB);
-  }
-
   const somSino = new Audio(LINK_AUDIO_SINO);
   const musicaNatal = new Audio(LINK_AUDIO_MUSICA);
 
   let emAndamento = false;
-
-  function dispararRA() {
-    if (viewer && typeof viewer.activateAR === "function") {
-      viewer.activateAR();
-    }
-  }
 
   function abrirPresente() {
     if (emAndamento) return;
@@ -163,11 +129,12 @@
     const botao = document.getElementById("botao-presente");
     const imagem = document.getElementById("imagem-do-presente");
 
+    // 1. Toca o som do sino e faz o presente tremer
     somSino.play().catch(() => {});
     if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
-
     botao.classList.add("animar-tremendo");
 
+    // 2. Carrega o modelo 3D apenas agora e abre o presente + música + RA
     setTimeout(() => {
       somSino.pause();
       imagem.src = LINK_BAU_ABERTO;
@@ -177,13 +144,20 @@
       musicaNatal.play().catch(() => {});
       if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
 
-      // Esconde o botão gigante do presente para liberar a tela
-      botao.style.display = "none";
+      if (viewer) {
+        viewer.style.display = "block";
+        viewer.setAttribute("src", LINK_MODELO_GLB);
 
-      // Mostra o botão direto de RA com clique válido do usuário
-      btnRaDireto.style.display = "block";
-      emAndamento = false;
-    }, 1500);
+        // Pequena espera para o navegador processar o clique e disparar a câmera
+        setTimeout(() => {
+          if (typeof viewer.activateAR === "function") {
+            viewer.activateAR();
+          }
+          botao.style.display = "none";
+          emAndamento = false;
+        }, 600);
+      }
+    }, 900);
   }
 </script>
 
