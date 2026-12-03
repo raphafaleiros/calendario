@@ -5,26 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calendário de Aventuras de Natal RA</title>
 
-  <!-- =========================================================================
-    ⭐ CONFIGURAÇÃO - SÓ MEXA AQUI SE MUDAR DE REPOSITÓRIO OU DE NOMES
-  ========================================================================= -->
+  <script type="module" src="https://cdnjs.cloudflare.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
   <script>
-    // Pasta onde estão seus arquivos no GitHub
-    const PASTA = "https://raw.githubusercontent.com/raphafaleiros/calendario/main/";
+    // Base do repositório no GitHub
+    const BASE_RAW = "https://raw.githubusercontent.com/raphafaleiros/calendario/main";
 
-    // Script do Motor 3D da Google
-    const LINK_MOTOR_GOOGLE = "https://cdnjs.cloudflare.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
+    // Pega o número do dia pela URL, ex: ?dia=12 (padrão = 12 se não vier nada)
+    const params = new URLSearchParams(window.location.search);
+    const dia = (params.get("dia") || "12").trim();
 
-    // Arquivos iguais para todos os dias
-    const LINK_VILA_NATAL   = PASTA + "calendariofundo.png";
-    const LINK_BAU_FECHADO  = PASTA + "presentefechado1.png";
-    const LINK_BAU_ABERTO   = PASTA + "presenteaberto1.png";
-    const LINK_AUDIO_SINO   = PASTA + "Efeitosonoro.mp3";
+    // Se seus arquivos tiverem outro padrão de nome por dia, ajuste só estas duas linhas:
+    const LINK_MODELO_GLB   = `${BASE_RAW}/${dia}.glb`;
+    const LINK_AUDIO_MUSICA = `${BASE_RAW}/musicanatal${dia}.mp3`;
 
-    // Quantidade de dias do calendário
-    const TOTAL_DIAS = 25;
+    // Imagens e som de efeito fixos
+    const LINK_VILA_NATAL   = `${BASE_RAW}/calendariofundo.png`;
+    const LINK_BAU_FECHADO  = `${BASE_RAW}/presentefechado1.png`;
+    const LINK_BAU_ABERTO   = `${BASE_RAW}/presenteaberto1.png`;
+    const LINK_AUDIO_SINO   = `${BASE_RAW}/Efeitosonoro.mp3`;
   </script>
-  <!-- ========================================================================= -->
 
   <style>
     html, body {
@@ -33,7 +33,6 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      background-attachment: fixed;
     }
 
     model-viewer {
@@ -44,30 +43,18 @@
       display: none !important;
     }
 
-    /* BALÃO SUPERIOR NATALINO */
     #instrucao {
-      position: fixed; top: 40px; left: 50%; transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.95); color: #b30000; padding: 15px 20px;
+      position: fixed; top: 32px; left: 50%; transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95); color: #b30000; padding: 14px 18px;
       border-radius: 15px; font-size: 14px; text-align: center; pointer-events: none;
       box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 999999; width: 85%; max-width: 340px;
       border: 3px solid #d4af37; font-weight: bold;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .texto-ouro { color: #d4af37; text-shadow: 1px 1px 1px rgba(0,0,0,0.2); }
     .texto-verde { color: #2e7d32; }
 
-    /* AVISO DE ERRO (aparece só se algo der errado) */
-    #aviso {
-      display: none;
-      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.95); color: #b30000; padding: 12px 16px;
-      border-radius: 12px; font-size: 14px; text-align: center;
-      z-index: 1000000; width: 85%; max-width: 340px;
-      border: 2px solid #d4af37; font-weight: bold;
-    }
-
-    /* ÁREA DO PRESENTE INTERATIVO (TELA INTEIRA) */
     #botao-presente {
       position: fixed;
       top: 0; left: 0;
@@ -80,7 +67,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ANIMAÇÃO DE TREMOR MÁGICO */
     @keyframes tremerPresente {
       0% { transform: scale(1) rotate(0deg); }
       20% { transform: scale(1.05) rotate(-3deg); }
@@ -102,31 +88,42 @@
       display: block;
       filter: drop-shadow(0px 15px 25px rgba(0,0,0,0.5));
     }
+
+    #btn-ra-direto {
+      display: none;
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000000;
+      background: #2e7d32;
+      color: #fff;
+      border: 2px solid #d4af37;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-weight: bold;
+      font-size: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      cursor: pointer;
+    }
   </style>
 </head>
-
 <body>
 
-  <!-- BANNER DE INSTRUÇÕES NATALINAS -->
   <div id="instrucao">
-    <span class="texto-ouro">🎄 CALENDÁRIO MÁGICO DE NATAL 🎄</span><br>
+    <span class="texto-ouro">🎄 DIA <span id="numero-dia"></span> - CALENDÁRIO DE NATAL 🎄</span><br>
     <span class="texto-verde">🎁 Um mistério festivo está prestes a surgir!</span><br>
-    <span id="texto-dia">Toque no presente para libertar a magia no seu ambiente!</span>
+    Toque no presente para libertar a magia no seu ambiente!
   </div>
 
-  <!-- Aviso de erro -->
-  <div id="aviso"></div>
-
-  <!-- Botão Interativo do Presente -->
-  <button id="botao-presente" onclick="abrirPresente()">
+  <button id="botao-presente" type="button" onclick="abrirPresente()">
     <img id="imagem-do-presente" src="" alt="Presente de Natal">
   </button>
 
-  <!-- Injeção dinâmica do motor 3D -->
-  <script id="motor-google" type="module"></script>
+  <button id="btn-ra-direto" type="button" onclick="dispararRA()">
+    📷 Abrir Câmera em RA
+  </button>
 
-  <!-- Visualizador 3D para Realidade Aumentada
-       WebXR vem primeiro porque o Scene Viewer do Google está com falhas -->
   <model-viewer
     id="natal-viewer"
     ar
@@ -135,89 +132,65 @@
     shadow-intensity="1.5"
     auto-rotate
     ar-scale="auto"
-    ar-placement="floor">
+    ar-placement="floor"
+    camera-target="auto auto auto">
   </model-viewer>
 
 <script>
-  // ---------------------------------------------------------------
-  // 1. DESCOBRE QUAL É O DIA PELO ENDEREÇO (ex: ...?dia=12)
-  // ---------------------------------------------------------------
-  const parametros = new URLSearchParams(window.location.search);
-  const dia = parseInt(parametros.get('dia'), 10);
-  const diaValido = Number.isInteger(dia) && dia >= 1 && dia <= TOTAL_DIAS;
-
-  function mostrarAviso(texto) {
-    const aviso = document.getElementById('aviso');
-    aviso.textContent = texto;
-    aviso.style.display = 'block';
-  }
-
-  // ---------------------------------------------------------------
-  // 2. MONTA OS LINKS DO DIA (padrão: 12.glb, 12.usdz, musicanatal12.mp3)
-  // ---------------------------------------------------------------
-  const LINK_MODELO_GLB  = PASTA + dia + ".glb";
-  const LINK_MODELO_USDC = PASTA + dia + ".usdz";
-  const LINK_AUDIO_MUSICA = PASTA + "musicanatal" + dia + ".mp3";
-
-  // ---------------------------------------------------------------
-  // 3. INICIALIZAÇÃO
-  // ---------------------------------------------------------------
-  document.getElementById('motor-google').src = LINK_MOTOR_GOOGLE;
+  document.getElementById("numero-dia").textContent = dia;
   document.body.style.backgroundImage = "url('" + LINK_VILA_NATAL + "')";
-  document.getElementById('imagem-do-presente').src = LINK_BAU_FECHADO;
+  document.getElementById("imagem-do-presente").src = LINK_BAU_FECHADO;
 
-  const viewer = document.getElementById('natal-viewer');
-  const somSino = new Audio(LINK_AUDIO_SINO);
-  let musicaNatal = null;
+  const viewer = document.getElementById("natal-viewer");
+  const btnRaDireto = document.getElementById("btn-ra-direto");
 
-  if (diaValido) {
-    viewer.setAttribute('src', LINK_MODELO_GLB);
-    viewer.setAttribute('ios-src', LINK_MODELO_USDC);
-    musicaNatal = new Audio(LINK_AUDIO_MUSICA);
-    document.getElementById('texto-dia').textContent =
-      "Dia " + dia + " - toque no presente para libertar a magia no seu ambiente!";
-  } else {
-    document.getElementById('botao-presente').style.pointerEvents = 'none';
-    mostrarAviso("Dia não encontrado. Escaneie novamente o QR code do dia.");
+  if (viewer) {
+    viewer.setAttribute("src", LINK_MODELO_GLB);
+
+    viewer.addEventListener("ar-status", (event) => {
+      if (event.detail.status === "failed") {
+        btnRaDireto.style.display = "block";
+      }
+    });
   }
 
-  let jaAbriu = false;
+  const somSino = new Audio(LINK_AUDIO_SINO);
+  const musicaNatal = new Audio(LINK_AUDIO_MUSICA);
 
-  // ---------------------------------------------------------------
-  // 4. UM ÚNICO TOQUE: tudo começa junto e a câmera de RA abre na hora.
-  //    (O navegador só libera a câmera e o som após um toque do usuário.)
-  // ---------------------------------------------------------------
-  function abrirPresente() {
-    if (jaAbriu || !diaValido) return;
-    jaAbriu = true;
+  let emAndamento = false;
 
-    const botao = document.getElementById('botao-presente');
-    const imagem = document.getElementById('imagem-do-presente');
-
-    // O presente começa a tremer
-    botao.classList.add('animar-tremendo');
-
-    // Sons: efeito de sino + música do dia em loop
-    somSino.play().catch(e => console.log("Áudio bloqueado pelo navegador"));
-    musicaNatal.loop = true;
-    musicaNatal.play().catch(e => console.log("Áudio bloqueado pelo navegador"));
-
-    if (navigator.vibrate) {
-      navigator.vibrate([80, 40, 80]);
+  function dispararRA() {
+    if (viewer && typeof viewer.activateAR === "function") {
+      viewer.activateAR();
     }
+  }
 
-    // Abre a Realidade Aumentada imediatamente (dentro do toque)
-    Promise.resolve(viewer.activateAR()).catch(e => {
-      console.log("Erro ao abrir a RA:", e);
-      mostrarAviso("Não foi possível abrir a RA. Abra este link direto no Chrome.");
-    });
+  function abrirPresente() {
+    if (emAndamento) return;
+    emAndamento = true;
 
-    // Depois de um instante, mostra o presente aberto
+    const botao = document.getElementById("botao-presente");
+    const imagem = document.getElementById("imagem-do-presente");
+
+    somSino.play().catch(() => {});
+    if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+
+    botao.classList.add("animar-tremendo");
+
     setTimeout(() => {
       somSino.pause();
-      botao.classList.remove('animar-tremendo');
       imagem.src = LINK_BAU_ABERTO;
-      jaAbriu = false;
+      botao.classList.remove("animar-tremendo");
+
+      musicaNatal.loop = true;
+      musicaNatal.play().catch(() => {});
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+
+      dispararRA();
+      setTimeout(() => {
+        btnRaDireto.style.display = "block";
+        emAndamento = false;
+      }, 600);
     }, 1500);
   }
 </script>
